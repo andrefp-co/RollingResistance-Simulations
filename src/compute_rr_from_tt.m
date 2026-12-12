@@ -13,9 +13,8 @@ function RR = compute_rr_from_tt(TT)
     % Extract acceleration (first numeric column)
     a = TT_numeric{:,1};
 
-    % Extract Time vector
-    t = TT.Properties.RowTimes;
-    t = t(1:height(TT_numeric));
+    % Preserve sample times after dropping missing rows.
+    t = TT_numeric.Properties.RowTimes;
 
     % Smooth acceleration
     a_f = movmean(a, max(5, round(numel(a)/50)));
