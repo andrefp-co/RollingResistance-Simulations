@@ -2,9 +2,28 @@
 
 MATLAB analysis of coast-down sensor logs from the ASME / Shell Eco-marathon car. It turns recorded acceleration and position into velocity and a rolling-resistance estimate, and compares runs with the hub alone against runs with the motor installed.
 
+[Analysis function](src/compute_rr_from_tt.m) · [Batch script](src/run_rr_cases.m) · [Run the recorded cases](#run-it)
+
+## Try the model without downloading logs
+
+From the repository root in MATLAB, run this synthetic example to check the calculation and output columns.
+
+```matlab
+addpath src
+t = seconds((0:0.1:1)');
+Acceleration = 0.2 * ones(size(t));
+TT = timetable(t, Acceleration);
+RR = compute_rr_from_tt(TT);
+assert(height(RR) == 11)
+assert(abs(RR.Velocity(end) - 0.22) < 1e-10)
+disp(RR([1 end], :))
+```
+
+The function sums all 11 samples using a 0.1 s mean step, including the first sample. The expected final value of 0.22 m/s checks this implementation. It does not validate the force model against road data.
+
 ## What it does
 
-1. Loads each run's acceleration and position timetables.
+1. Loads acceleration and position for four runs by default (two hub-only and two motor-installed).
 2. Synchronizes them onto one time base (`synchronize`).
 3. Smooths the acceleration with a moving mean and integrates it to velocity.
 4. Estimates the rolling-resistance force from velocity (vehicle mass 5 kg, g = 9.81 m/s²).
@@ -15,7 +34,7 @@ MATLAB analysis of coast-down sensor logs from the ASME / Shell Eco-marathon car
 | Path | Contents |
 |---|---|
 | `src/compute_rr_from_tt.m` | Function: synchronized timetable in, velocity and rolling resistance out |
-| `src/run_rr_cases.m` | Script: runs every hub and motor log and saves the plots |
+| `src/run_rr_cases.m` | Script that selects the four default logs and saves their plots |
 | `data/hub/No Motor.zip` | Two runs without the motor (hub only) |
 | `data/motor/Motor .zip` | Six runs with the motor installed |
 | `plots/` | Result figures |
@@ -37,6 +56,7 @@ MATLAB analysis of coast-down sensor logs from the ASME / Shell Eco-marathon car
 
    ```matlab
    addpath src
+   if ~isfolder('plots'), mkdir('plots'); end
    run_rr_cases
    ```
 
